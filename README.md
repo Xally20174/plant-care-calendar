@@ -72,7 +72,11 @@ plant-care-calendar/
 │  ├─ conftest.py      #   фикстуры: временная БД, сервис, HTTP-клиент
 │  ├─ test_service.py  #   тесты бизнес-логики
 │  └─ test_api.py      #   тесты HTTP-эндпоинтов
-├─ docs/               # статическая страница Swagger UI + openapi.json
+├─ docs/               # документация для GitHub Pages
+│  ├─ index.html       #   страница Swagger UI (шаблон, читает ./openapi.json)
+│  └─ openapi.json     #   OpenAPI 3.1-схема (выгружается скриптом)
+├─ scripts/
+│  └─ export_openapi.py# выгрузка OpenAPI-схемы из приложения в docs/openapi.json
 ├─ report/             # материалы отчёта
 │  ├─ SCREENSHOTS.md   #   план скриншотов для отчёта
 │  └─ screenshots/     #   сами скриншоты
@@ -106,6 +110,28 @@ plant-care-calendar/
 | GET | `/calendar?start=&end=&plant_id=` | календарь задач на период |
 
 Интерактивная документация FastAPI доступна на `/docs` при запущенном сервере.
+
+## Документация API (OpenAPI + Swagger UI)
+
+- `docs/openapi.json` — схема OpenAPI 3.1: все 8 путей, модели, описания
+  полей и ответы 200/201/204/404/409/422. Строится самим FastAPI из кода,
+  поэтому не расходится с реализацией. Обновить после изменения эндпоинтов:
+
+  ```powershell
+  .\.venv\Scripts\python.exe scripts\export_openapi.py
+  ```
+
+- `docs/index.html` — статическая HTML-страница, которая подключает Swagger UI
+  (библиотека `swagger-ui-dist@5.17.14` с jsDelivr) и показывает схему из
+  соседнего файла `./openapi.json`. Имя файла `index.html` обязательно —
+  GitHub Pages отдаёт его как главную страницу сайта.
+
+Локальный просмотр страницы (обычный статический веб-сервер):
+
+```powershell
+.\.venv\Scripts\python.exe -m http.server 8080 --directory docs
+# открыть http://127.0.0.1:8080/
+```
 
 ## Скриншоты для отчёта
 
@@ -175,7 +201,7 @@ docker rm -f plant-care-calendar
 - [x] Шаг 3. REST API.
 - [x] Шаг 4. Автотесты (pytest), локальный прогон.
 - [x] Шаг 5. Dockerfile, локальная сборка и запуск образа.
-- [ ] Шаг 6. OpenAPI-документация + страница Swagger UI.
+- [x] Шаг 6. OpenAPI-документация + страница Swagger UI.
 - [ ] Шаг 7. Публикация репозитория на GitHub.
 - [ ] Шаг 8. GitHub Actions: тесты в PR, публикация документации и образа.
 - [ ] Шаг 9. Отчёт.

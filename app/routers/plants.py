@@ -3,10 +3,14 @@
 from fastapi import APIRouter, Depends, Response, status
 
 from ..deps import get_service
-from ..models import Plant, PlantCreate, PlantUpdate, Task
+from ..models import ErrorResponse, Plant, PlantCreate, PlantUpdate, Task
 from ..service import CareService
 
 router = APIRouter(prefix="/plants", tags=["Растения"])
+
+NOT_FOUND = {
+    404: {"model": ErrorResponse, "description": "Растение с указанным id не найдено"}
+}
 
 
 @router.post(
@@ -30,7 +34,12 @@ def list_plants(service: CareService = Depends(get_service)) -> list[Plant]:
     return service.list_plants()
 
 
-@router.get("/{plant_id}", response_model=Plant, summary="Растение по id")
+@router.get(
+    "/{plant_id}",
+    response_model=Plant,
+    summary="Растение по id",
+    responses=NOT_FOUND,
+)
 def get_plant(plant_id: int, service: CareService = Depends(get_service)) -> Plant:
     return service.get_plant(plant_id)
 
@@ -44,6 +53,7 @@ def get_plant(plant_id: int, service: CareService = Depends(get_service)) -> Pla
         "подкормки срок ожидающей задачи пересчитывается; "
         "fertilizing_interval_days = null отключает подкормку."
     ),
+    responses=NOT_FOUND,
 )
 def update_plant(
     plant_id: int,
@@ -57,6 +67,7 @@ def update_plant(
     "/{plant_id}",
     status_code=status.HTTP_204_NO_CONTENT,
     summary="Удалить растение вместе с его задачами",
+    responses=NOT_FOUND,
 )
 def delete_plant(
     plant_id: int, service: CareService = Depends(get_service)
@@ -69,6 +80,7 @@ def delete_plant(
     "/{plant_id}/tasks",
     response_model=list[Task],
     summary="Все задачи растения (включая выполненные)",
+    responses=NOT_FOUND,
 )
 def list_plant_tasks(
     plant_id: int, service: CareService = Depends(get_service)

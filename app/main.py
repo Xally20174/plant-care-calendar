@@ -22,6 +22,23 @@ DESCRIPTION = """
 - просроченные задачи всегда видны в календаре с флагом `overdue`.
 """
 
+# Группы эндпоинтов для документации Swagger UI.
+OPENAPI_TAGS = [
+    {"name": "Сервис", "description": "Служебные эндпоинты для проверки работоспособности."},
+    {
+        "name": "Растения",
+        "description": "Коллекция растений: добавление, просмотр, изменение, удаление и задачи растения.",
+    },
+    {
+        "name": "Задачи",
+        "description": "Задачи ухода: создание разовых задач, список и отметка выполнения.",
+    },
+    {
+        "name": "Календарь",
+        "description": "Задачи на выбранный период и просроченные задачи.",
+    },
+]
+
 # Соответствие доменных исключений кодам HTTP.
 ERROR_HTTP_STATUS: dict[type[Exception], int] = {
     NotFoundError: status.HTTP_404_NOT_FOUND,
@@ -49,6 +66,7 @@ def create_app(db_path: str | Path | None = None) -> FastAPI:
         title="Plant Care Calendar API",
         version="0.2.0",
         description=DESCRIPTION,
+        openapi_tags=OPENAPI_TAGS,
         lifespan=lifespan,
     )
 

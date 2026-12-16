@@ -89,6 +89,12 @@ class PlantUpdate(BaseModel):
     notes: str | None = Field(default=None, max_length=1000)
 
 
+class ErrorResponse(BaseModel):
+    """Тело ответа при ошибке (404, 409, 422 от бизнес-логики)."""
+
+    detail: str
+
+
 class Plant(BaseModel):
     """Растение, как оно хранится в базе."""
 
