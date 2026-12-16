@@ -1,0 +1,18 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Тесты
+.pytest_cache/
+
+# Данные приложения (локальная БД)
+*.db
+*.sqlite3
+
+# Редакторы / ОС
+.idea/
+.vscode/
+Thumbs.db
+.DS_Store
