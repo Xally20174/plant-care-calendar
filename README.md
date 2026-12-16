@@ -1,5 +1,11 @@
 # Календарь ухода за растениями (Plant Care Calendar)
 
+[![Tests](https://github.com/Xally20174/plant-care-calendar/actions/workflows/tests.yml/badge.svg)](https://github.com/Xally20174/plant-care-calendar/actions/workflows/tests.yml)
+[![Publish docs](https://github.com/Xally20174/plant-care-calendar/actions/workflows/docs.yml/badge.svg)](https://github.com/Xally20174/plant-care-calendar/actions/workflows/docs.yml)
+[![Docker image](https://github.com/Xally20174/plant-care-calendar/actions/workflows/docker.yml/badge.svg)](https://github.com/Xally20174/plant-care-calendar/actions/workflows/docker.yml)
+
+**Документация API (Swagger UI):** <https://xally20174.github.io/plant-care-calendar/>
+
 Серверное приложение (backend) для лабораторной работы №6: ведение коллекции
 комнатных растений и планирование ухода за ними.
 
