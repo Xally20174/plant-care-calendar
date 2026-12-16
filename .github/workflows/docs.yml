@@ -1,0 +1,46 @@
+# Публикация документации (docs/index.html + docs/openapi.json)
+# на GitHub Pages при изменении основной ветки main.
+name: Publish docs to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "docs/**"
+      - ".github/workflows/docs.yml"
+  workflow_dispatch:
+
+# Права для загрузки артефакта Pages и подтверждения источника (OIDC).
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# Не запускать два деплоя одновременно; новый не отменяет идущий.
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: Deploy documentation
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+
+    steps:
+      - name: Получить код репозитория
+        uses: actions/checkout@v4
+
+      - name: Подготовить настройки GitHub Pages
+        uses: actions/configure-pages@v5
+
+      - name: Загрузить папку docs как артефакт Pages
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: docs
+
+      - name: Опубликовать артефакт на GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
