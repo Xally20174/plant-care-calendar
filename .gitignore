@@ -8,6 +8,7 @@ venv/
 .pytest_cache/
 
 # Данные приложения (локальная БД)
+data/
 *.db
 *.sqlite3
 
