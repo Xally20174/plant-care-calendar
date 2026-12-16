@@ -76,10 +76,11 @@ plant-care-calendar/
 ├─ report/             # материалы отчёта
 │  ├─ SCREENSHOTS.md   #   план скриншотов для отчёта
 │  └─ screenshots/     #   сами скриншоты
+├─ Dockerfile          # образ приложения (python:3.14-slim + uvicorn)
+├─ .dockerignore       # что не копировать в образ
 ├─ pytest.ini          # настройки pytest
 ├─ requirements.txt    # рабочие зависимости
 ├─ requirements-dev.txt# зависимости для разработки и тестов
-├─ Dockerfile
 └─ README.md
 ```
 
@@ -110,6 +111,34 @@ plant-care-calendar/
 
 План скриншотов и имена файлов — в [`report/SCREENSHOTS.md`](report/SCREENSHOTS.md),
 сами файлы складываются в `report/screenshots/`.
+
+## Docker
+
+```powershell
+# собрать образ из Dockerfile в корне репозитория
+docker build -t plant-care-calendar:local .
+
+# запустить контейнер (порт 8000 хоста -> 8000 контейнера)
+docker run -d --name plant-care-calendar -p 8000:8000 plant-care-calendar:local
+
+# проверить состояние и ответ сервиса
+docker ps --filter "name=plant-care-calendar"
+curl http://127.0.0.1:8000/health
+
+# остановить и удалить контейнер
+docker rm -f plant-care-calendar
+```
+
+Что делает `Dockerfile`:
+
+- базовый образ `python:3.14-slim`;
+- зависимости ставятся отдельным слоем из `requirements.txt` (пересобираются
+  только при его изменении), затем копируется код `app/`;
+- приложение работает от непривилегированного пользователя `appuser`;
+- база SQLite хранится в `/data` (объявлен том `VOLUME /data`), путь задан
+  через `PLANT_CARE_DB` — данные можно сохранять между запусками;
+- `HEALTHCHECK` проверяет `/health` средствами Python (без установки `curl`);
+- `CMD` запускает `uvicorn app.main:app` на `0.0.0.0:8000`.
 
 ## Тесты
 
@@ -145,7 +174,7 @@ plant-care-calendar/
 - [x] Шаг 2. Модель данных и бизнес-логика (растения, задачи, расчёт дат).
 - [x] Шаг 3. REST API.
 - [x] Шаг 4. Автотесты (pytest), локальный прогон.
-- [ ] Шаг 5. Dockerfile, локальная сборка и запуск образа.
+- [x] Шаг 5. Dockerfile, локальная сборка и запуск образа.
 - [ ] Шаг 6. OpenAPI-документация + страница Swagger UI.
 - [ ] Шаг 7. Публикация репозитория на GitHub.
 - [ ] Шаг 8. GitHub Actions: тесты в PR, публикация документации и образа.
