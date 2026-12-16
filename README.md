@@ -5,6 +5,7 @@
 [![Docker image](https://github.com/Xally20174/plant-care-calendar/actions/workflows/docker.yml/badge.svg)](https://github.com/Xally20174/plant-care-calendar/actions/workflows/docker.yml)
 
 **Документация API (Swagger UI):** <https://xally20174.github.io/plant-care-calendar/>
+**Отчёт по работе:** [`report/REPORT.md`](report/REPORT.md)
 
 Серверное приложение (backend) для лабораторной работы №6: ведение коллекции
 комнатных растений и планирование ухода за ними.
@@ -84,7 +85,8 @@ plant-care-calendar/
 ├─ scripts/
 │  └─ export_openapi.py# выгрузка OpenAPI-схемы из приложения в docs/openapi.json
 ├─ report/             # материалы отчёта
-│  ├─ SCREENSHOTS.md   #   план скриншотов для отчёта
+│  ├─ REPORT.md        #   отчёт по ЛР6
+│  ├─ SCREENSHOTS.md   #   перечень скриншотов
 │  └─ screenshots/     #   сами скриншоты
 ├─ Dockerfile          # образ приложения (python:3.14-slim + uvicorn)
 ├─ .dockerignore       # что не копировать в образ
@@ -210,4 +212,4 @@ docker rm -f plant-care-calendar
 - [x] Шаг 6. OpenAPI-документация + страница Swagger UI.
 - [ ] Шаг 7. Публикация репозитория на GitHub.
 - [ ] Шаг 8. GitHub Actions: тесты в PR, публикация документации и образа.
-- [ ] Шаг 9. Отчёт.
+- [x] Шаг 9. Отчёт (`report/REPORT.md`).
