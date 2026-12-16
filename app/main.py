@@ -1,18 +1,76 @@
 """Точка входа серверного приложения «Календарь ухода за растениями»."""
 
-from fastapi import FastAPI
+from contextlib import asynccontextmanager
+from pathlib import Path
 
-app = FastAPI(
-    title="Plant Care Calendar API",
-    version="0.1.0",
-    description=(
-        "Серверное приложение для ведения коллекции комнатных растений "
-        "и планирования ухода за ними (полив, подкормка, опрыскивание, пересадка)."
-    ),
-)
+from fastapi import FastAPI, Request, status
+from fastapi.responses import JSONResponse
+
+from .db import Database, default_db_path
+from .errors import ConflictError, InvalidDataError, NotFoundError
+from .routers import calendar, plants, tasks
+from .service import CareService
+
+DESCRIPTION = """
+Серверное приложение для ведения коллекции комнатных растений
+и планирования ухода за ними (полив, подкормка, разовые задачи).
+
+**Основные правила:**
+- у растения всегда есть ожидающая задача на полив и (если задан интервал) на подкормку;
+- срок задачи = дата последнего выполнения + интервал;
+- отметка задачи выполненной создаёт следующую задачу по интервалу;
+- просроченные задачи всегда видны в календаре с флагом `overdue`.
+"""
+
+# Соответствие доменных исключений кодам HTTP.
+ERROR_HTTP_STATUS: dict[type[Exception], int] = {
+    NotFoundError: status.HTTP_404_NOT_FOUND,
+    ConflictError: status.HTTP_409_CONFLICT,
+    InvalidDataError: status.HTTP_422_UNPROCESSABLE_CONTENT,
+}
 
 
-@app.get("/health", tags=["service"], summary="Проверка работоспособности сервиса")
-def health() -> dict[str, str]:
-    """Простой эндпоинт, по которому можно убедиться, что приложение запущено."""
-    return {"status": "ok"}
+def create_app(db_path: str | Path | None = None) -> FastAPI:
+    """Собрать приложение.
+
+    db_path позволяет подставить отдельную базу (например, временную в тестах);
+    по умолчанию используется путь из переменной окружения PLANT_CARE_DB
+    или файл data/plant_care.db.
+    """
+
+    @asynccontextmanager
+    async def lifespan(app: FastAPI):
+        # При старте приложения открываем БД и создаём сервис.
+        database = Database(db_path or default_db_path())
+        app.state.service = CareService(database)
+        yield
+
+    app = FastAPI(
+        title="Plant Care Calendar API",
+        version="0.2.0",
+        description=DESCRIPTION,
+        lifespan=lifespan,
+    )
+
+    # Доменные ошибки -> HTTP-ответы с полем detail.
+    for error_cls, http_status in ERROR_HTTP_STATUS.items():
+
+        def handler(request: Request, exc: Exception, _status: int = http_status):
+            return JSONResponse(
+                status_code=_status, content={"detail": str(exc)}
+            )
+
+        app.add_exception_handler(error_cls, handler)
+
+    @app.get("/health", tags=["Сервис"], summary="Проверка работоспособности")
+    def health() -> dict[str, str]:
+        return {"status": "ok"}
+
+    app.include_router(plants.router)
+    app.include_router(tasks.router)
+    app.include_router(calendar.router)
+
+    return app
+
+
+app = create_app()
