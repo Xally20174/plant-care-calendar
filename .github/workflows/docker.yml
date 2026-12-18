@@ -18,13 +18,13 @@ jobs:
 
     steps:
       - name: Получить код репозитория
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Настроить Buildx
-        uses: docker/setup-buildx-action@v3
+        uses: docker/setup-buildx-action@v4
 
       - name: Войти в ghcr.io
-        uses: docker/login-action@v3
+        uses: docker/login-action@v4
         with:
           registry: ghcr.io
           username: ${{ github.actor }}
@@ -32,7 +32,7 @@ jobs:
 
       - name: Определить теги и метки образа
         id: meta
-        uses: docker/metadata-action@v5
+        uses: docker/metadata-action@v6
         with:
           # Имя владельца в ghcr.io должно быть в нижнем регистре.
           images: ghcr.io/xally20174/plant-care-calendar
@@ -41,7 +41,7 @@ jobs:
             type=sha,format=short
 
       - name: Собрать и отправить образ
-        uses: docker/build-push-action@v6
+        uses: docker/build-push-action@v7
         with:
           context: .
           push: true
