@@ -286,9 +286,7 @@ JSON, коды ответов, обработчики ошибок).
 ![GHCR package](screenshots/11_ghcr_package.png)
 
 > Страница опубликованной документации на GitHub Pages доступна по адресу
-> <https://xally20174.github.io/plant-care-calendar/> (скриншот
-> `08_github_pages.png` добавляется по желанию).
-
+> <https://xally20174.github.io/plant-care-calendar/> 
 ---
 
 ## 7. Запуск проекта (для проверки)

@@ -141,11 +141,6 @@ plant-care-calendar/
 # открыть http://127.0.0.1:8080/
 ```
 
-## Скриншоты для отчёта
-
-План скриншотов и имена файлов — в [`report/SCREENSHOTS.md`](report/SCREENSHOTS.md),
-сами файлы складываются в `report/screenshots/`.
-
 ## Docker
 
 ```powershell
@@ -210,6 +205,6 @@ docker rm -f plant-care-calendar
 - [x] Шаг 4. Автотесты (pytest), локальный прогон.
 - [x] Шаг 5. Dockerfile, локальная сборка и запуск образа.
 - [x] Шаг 6. OpenAPI-документация + страница Swagger UI.
-- [ ] Шаг 7. Публикация репозитория на GitHub.
-- [ ] Шаг 8. GitHub Actions: тесты в PR, публикация документации и образа.
+- [x] Шаг 7. Публикация репозитория на GitHub.
+- [x] Шаг 8. GitHub Actions: тесты в PR, публикация документации и образа.
 - [x] Шаг 9. Отчёт (`report/REPORT.md`).
