@@ -168,6 +168,14 @@ docker rm -f plant-care-calendar
 - `HEALTHCHECK` проверяет `/health` средствами Python (без установки `curl`);
 - `CMD` запускает `uvicorn app.main:app` на `0.0.0.0:8000`.
 
+## Доступ из браузера (CORS)
+
+API разрешает кросс-доменные запросы (`CORSMiddleware`, `allow_origins=["*"]`),
+чтобы веб-интерфейс с GitHub Pages или локального dev-сервера
+(`http://localhost:5173`) мог обращаться к запущенному локально серверу
+`http://localhost:8000`. Авторизации и cookie в API нет, поэтому ограничивать
+origin не требуется.
+
 ## Тесты
 
 ```powershell

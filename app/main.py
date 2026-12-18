@@ -4,6 +4,7 @@ from contextlib import asynccontextmanager
 from pathlib import Path
 
 from fastapi import FastAPI, Request, status
+from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
 from .db import Database, default_db_path
@@ -64,10 +65,21 @@ def create_app(db_path: str | Path | None = None) -> FastAPI:
 
     app = FastAPI(
         title="Plant Care Calendar API",
-        version="0.2.0",
+        version="0.3.0",
         description=DESCRIPTION,
         openapi_tags=OPENAPI_TAGS,
         lifespan=lifespan,
+    )
+
+    # CORS: веб-интерфейс (GitHub Pages и локальная разработка) обращается
+    # к серверу с другого origin. Авторизации и cookie в API нет, поэтому
+    # разрешаем запросы с любого origin (без credentials).
+    app.add_middleware(
+        CORSMiddleware,
+        allow_origins=["*"],
+        allow_credentials=False,
+        allow_methods=["GET", "POST", "PATCH", "DELETE", "OPTIONS"],
+        allow_headers=["*"],
     )
 
     # Доменные ошибки -> HTTP-ответы с полем detail.

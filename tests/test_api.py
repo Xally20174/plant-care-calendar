@@ -252,3 +252,45 @@ class TestCalendarApi:
 
     def test_calendar_for_unknown_plant_returns_404(self, client):
         assert client.get("/calendar", params={"plant_id": 999}).status_code == 404
+
+
+# --------------------------------------------------------------------- CORS
+
+
+class TestCors:
+    """Доступ к API из браузера с другого origin (GitHub Pages, локальный dev)."""
+
+    def test_preflight_from_github_pages_is_allowed(self, client):
+        response = client.options(
+            "/plants",
+            headers={
+                "Origin": "https://xally20174.github.io",
+                "Access-Control-Request-Method": "POST",
+                "Access-Control-Request-Headers": "content-type",
+            },
+        )
+
+        assert response.status_code == 200
+        assert response.headers["access-control-allow-origin"] == "*"
+        assert "POST" in response.headers["access-control-allow-methods"]
+        assert "content-type" in response.headers["access-control-allow-headers"].lower()
+
+    def test_simple_request_gets_cors_header(self, client):
+        response = client.get("/health", headers={"Origin": "http://localhost:5173"})
+
+        assert response.status_code == 200
+        assert response.headers["access-control-allow-origin"] == "*"
+
+    def test_patch_and_delete_preflight_are_allowed(self, client):
+        for method in ("PATCH", "DELETE"):
+            response = client.options(
+                "/plants/1",
+                headers={
+                    "Origin": "http://localhost:5173",
+                    "Access-Control-Request-Method": method,
+                    "Access-Control-Request-Headers": "content-type",
+                },
+            )
+
+            assert response.status_code == 200
+            assert method in response.headers["access-control-allow-methods"]
