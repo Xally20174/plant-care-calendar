@@ -86,8 +86,7 @@ plant-care-calendar/
 │  └─ export_openapi.py# выгрузка OpenAPI-схемы из приложения в docs/openapi.json
 ├─ report/             # материалы отчёта
 │  ├─ REPORT.md        #   отчёт по ЛР6
-│  ├─ SCREENSHOTS.md   #   перечень скриншотов
-│  └─ screenshots/     #   сами скриншоты
+│  └─ screenshots/     #   скриншоты для отчёта
 ├─ Dockerfile          # образ приложения (python:3.14-slim + uvicorn)
 ├─ .dockerignore       # что не копировать в образ
 ├─ pytest.ini          # настройки pytest
